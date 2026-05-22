@@ -315,6 +315,10 @@ function FilingFlow() {
 
   const [stepError, setStepError] = useState("");
   const [done, setDone] = useState(false);
+  const [surveyDone, setSurveyDone] = useState(false);
+  const [surveyRating, setSurveyRating] = useState<"good" | "bad" | null>(null);
+  const [surveyText, setSurveyText] = useState("");
+  const [surveySubmitted, setSurveySubmitted] = useState(false);
   const [analysisComplete, setAnalysisComplete] = useState(false);
   const [showBasicInfo, setShowBasicInfo] = useState(false);
   const [adsenseRevenue, setAdsenseRevenue] = useState<number | null>(null);
@@ -427,8 +431,89 @@ function FilingFlow() {
     cat.platforms.some((p) => selectedPlatforms.includes(p))
   );
 
+  const submitSurvey = (rating: "good" | "bad" | null) => {
+    setSurveyRating(rating);
+    setSurveySubmitted(true);
+    setTimeout(() => setSurveyDone(true), 1800);
+  };
+
+  // 설문 화면
+  if (done && !surveyDone) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-white px-5 text-center">
+        {!surveySubmitted ? (
+          <>
+            <p className="text-3xl mb-2">🙌</p>
+            <h2 className="text-2xl font-bold text-gray-950">어떠셨나요?</h2>
+            <p className="mt-2 text-sm text-gray-400">크리택스 사용 경험을 솔직하게 알려주세요</p>
+
+            <div className="mt-8 flex gap-3 w-full max-w-xs">
+              <button
+                type="button"
+                onClick={() => submitSurvey("good")}
+                className="flex-1 flex flex-col items-center gap-1 rounded-2xl border-2 border-[#32E7A9] bg-[#32E7A9] py-5 text-sm font-bold text-[#1A202C] hover:bg-[#00C57D] transition-colors"
+              >
+                <span className="text-2xl">😊</span>
+                편해요
+              </button>
+              <button
+                type="button"
+                onClick={() => setSurveyRating("bad")}
+                className={`flex-1 flex flex-col items-center gap-1 rounded-2xl border-2 py-5 text-sm font-bold transition-colors ${
+                  surveyRating === "bad"
+                    ? "border-gray-800 bg-gray-100 text-gray-800"
+                    : "border-gray-200 text-gray-600 hover:border-gray-400"
+                }`}
+              >
+                <span className="text-2xl">😔</span>
+                불편해요
+              </button>
+            </div>
+
+            <div className="mt-4 w-full max-w-xs">
+              <textarea
+                value={surveyText}
+                onChange={(e) => setSurveyText(e.target.value)}
+                placeholder="이런 점이 개선되면 좋겠어요"
+                rows={3}
+                className="w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-gray-400 resize-none"
+              />
+              {(surveyRating === "bad" || surveyText.trim()) && (
+                <button
+                  type="button"
+                  onClick={() => submitSurvey(surveyRating)}
+                  className="mt-2 w-full rounded-xl bg-gray-950 py-3 text-sm font-bold text-white"
+                >
+                  보내기
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSurveyDone(true)}
+              className="mt-5 text-xs text-gray-400 underline underline-offset-2"
+            >
+              건너뛰기
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="w-16 h-16 rounded-full bg-[#32E7A9] flex items-center justify-center mb-5">
+              <svg className="w-8 h-8 text-[#1A202C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 className="text-xl font-bold text-gray-950">감사합니다!</h2>
+            <p className="mt-2 text-sm text-gray-500">피드백을 통해 개선할게요</p>
+          </>
+        )}
+      </div>
+    );
+  }
+
   // 완료 화면
-  if (done) {
+  if (done && surveyDone) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-white px-5 text-center">
         <div className="w-16 h-16 rounded-full bg-[#32E7A9] flex items-center justify-center mb-6">
@@ -452,7 +537,7 @@ function FilingFlow() {
           </a>
           <button
             type="button"
-            onClick={() => { setDone(false); setStep(6); }}
+            onClick={() => { setDone(false); setSurveyDone(false); setSurveySubmitted(false); setSurveyRating(null); setSurveyText(""); setStep(6); }}
             className="w-full rounded-xl border border-gray-300 py-3 text-sm font-bold text-gray-700"
           >
             결과 다시 보기
