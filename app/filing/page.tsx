@@ -434,6 +434,15 @@ function FilingFlow() {
   const submitSurvey = (rating: "good" | "bad" | null) => {
     setSurveyRating(rating);
     setSurveySubmitted(true);
+    // fire-and-forget: 저장 실패해도 UX 차단하지 않음
+    if (userId) {
+      const supabase = createClient();
+      supabase.from("survey_feedback").insert({
+        user_id: userId,
+        rating,
+        feedback_text: surveyText.trim() || null,
+      });
+    }
     setTimeout(() => setSurveyDone(true), 1800);
   };
 
