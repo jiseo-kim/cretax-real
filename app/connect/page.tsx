@@ -7,10 +7,12 @@ import CretaxLogo from "@/components/CretaxLogo";
 import FilingSessionCard from "@/components/FilingSessionCard";
 
 function getDeadlineInfo() {
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  const deadline = new Date(2026, 5, 1); // 5/31이 일요일이라 6/1로 연장
-  const diffMs = deadline.getTime() - now.getTime();
+  // 서버가 UTC로 실행되므로 KST(UTC+9) 날짜를 명시적으로 추출
+  const kstDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+  const [y, m, d] = kstDate.split("-").map(Number);
+  const todayKST = new Date(Date.UTC(y, m - 1, d));
+  const deadlineKST = new Date(Date.UTC(2026, 5, 1)); // 2026-06-01 KST
+  const diffMs = deadlineKST.getTime() - todayKST.getTime();
   const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
   if (days > 0) return { days, text: `${days}일 남았어요`, past: false };
   if (days === 0) return { days: 0, text: "오늘이 마감일이에요!", past: false };
@@ -105,7 +107,7 @@ export default async function ConnectPage() {
             className="flex flex-col rounded-2xl border border-gray-200 bg-white px-4 py-4 hover:bg-gray-50 transition-colors"
           >
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-gray-800">장부/거래 내역증빙자료 보관함</p>
+              <p className="text-sm font-bold text-gray-800">장부/거래 내역 증빙자료 보관함</p>
               <p className="text-xs text-gray-400 mt-0.5">신고 시 올린 파일 모아보기</p>
             </div>
           </Link>
