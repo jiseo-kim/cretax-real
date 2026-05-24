@@ -66,6 +66,72 @@ const FAQS = [
   },
 ];
 
+function WaitlistForm() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "done" | "duplicate" | "error">("idle");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("loading");
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setStatus("error"); return; }
+      setStatus(data.duplicate ? "duplicate" : "done");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  if (status === "done") {
+    return (
+      <div className="rounded-2xl bg-[#32E7A9]/10 border border-[#32E7A9] px-6 py-5 text-center">
+        <p className="text-base font-bold text-gray-950">등록 완료!</p>
+        <p className="mt-1 text-sm text-gray-500">출시되면 가장 먼저 알려드릴게요 😊</p>
+      </div>
+    );
+  }
+
+  if (status === "duplicate") {
+    return (
+      <div className="rounded-2xl bg-gray-50 border border-gray-200 px-6 py-5 text-center">
+        <p className="text-sm font-bold text-gray-700">이미 등록된 이메일이에요</p>
+        <p className="mt-1 text-xs text-gray-400">출시 알림이 발송될 때 연락드릴게요!</p>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <div className="flex gap-2">
+        <input
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="이메일 주소 입력"
+          className="flex-1 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-gray-950 min-w-0"
+        />
+        <button
+          type="submit"
+          disabled={status === "loading"}
+          className="flex-shrink-0 rounded-xl bg-[#1A202C] px-5 py-3 text-sm font-bold text-[#32E7A9] disabled:opacity-50 whitespace-nowrap"
+        >
+          {status === "loading" ? "…" : "알림 신청"}
+        </button>
+      </div>
+      {status === "error" && (
+        <p className="text-xs text-red-500">등록에 실패했어요. 다시 시도해주세요.</p>
+      )}
+      <p className="text-[11px] text-gray-400">스팸 없이 출시 소식만 보내드려요.</p>
+    </form>
+  );
+}
+
 export default function HomePage() {
   const [visible, setVisible] = useState(false);
   const [remaining, setRemaining] = useState(getRemaining);
@@ -384,6 +450,42 @@ export default function HomePage() {
                 </Reveal>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* ── 베타 오픈 + 다음 기능 알림 신청 ── */}
+        <section className="bg-[#0F1117] px-5 py-16">
+          <div className="mx-auto max-w-lg">
+            <Reveal>
+              <div className="flex items-center gap-2 mb-4">
+                <span className="rounded-full bg-[#32E7A9] px-3 py-1 text-[11px] font-bold text-[#1A202C]">
+                  베타 서비스 오픈
+                </span>
+              </div>
+              <h2 className="text-2xl font-bold leading-tight text-white">
+                다음 기능 출시 알림을<br />먼저 받아보세요
+              </h2>
+              <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 px-5 py-4 space-y-3">
+                <p className="text-xs font-semibold text-[#32E7A9] tracking-wide uppercase">Coming soon</p>
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#32E7A9]/10 border border-[#32E7A9]/20 flex items-center justify-center flex-shrink-0">
+                    <svg className="w-5 h-5 text-[#32E7A9]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-white">거래내역 · 영수증 관리 대시보드</p>
+                    <p className="mt-1 text-xs leading-5 text-gray-400">
+                      카드 내역과 영수증을 한 곳에서 관리하고,<br />
+                      경비 항목을 자동으로 분류해 드립니다.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-6">
+                <WaitlistForm />
+              </div>
+            </Reveal>
           </div>
         </section>
 
