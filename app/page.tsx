@@ -176,6 +176,7 @@ export default function HomePage() {
   const [remaining, setRemaining] = useState(getRemaining);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const faqRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setVisible(true), 50);
@@ -187,18 +188,23 @@ export default function HomePage() {
     return () => clearInterval(id);
   }, []);
 
-  // 스크롤 250px 이상 시 팝업 — 이미 봤으면 다시 표시 안 함
+  // FAQ 섹션이 뷰포트에 들어올 때 팝업 — 이미 봤으면 다시 표시 안 함
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (localStorage.getItem("waitlist_shown")) return;
-    const handleScroll = () => {
-      if (window.scrollY > 250) {
-        setShowModal(true);
-        window.removeEventListener("scroll", handleScroll);
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const el = faqRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShowModal(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const handleCloseModal = () => {
@@ -481,7 +487,7 @@ export default function HomePage() {
         </section>
 
         {/* ── FAQ ── */}
-        <section className="bg-white px-5 py-16">
+        <section ref={faqRef} className="bg-white px-5 py-16">
           <div className="mx-auto max-w-lg">
             <Reveal>
               <p className="text-[10px] font-semibold tracking-[0.18em] text-gray-400 uppercase mb-4">FAQ</p>
