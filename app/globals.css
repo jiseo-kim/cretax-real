@@ -43,6 +43,16 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 @layer components {
   .btn-primary {
     @apply inline-flex items-center justify-center rounded-xl bg-[#9CF5C0] border border-[#1A202C] px-6 py-3.5 text-sm font-bold text-[#1A202C] hover:bg-[#7EEAAB] transition-colors;
@@ -62,6 +72,13 @@
   .delay-100 { animation-delay: 100ms; }
   .delay-200 { animation-delay: 200ms; }
   .delay-300 { animation-delay: 300ms; }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.25s ease-out both;
+  }
+  .animate-slideUp {
+    animation: slideUp 0.3s ease-out both;
+  }
 
   /* Scroll reveal */
   .reveal {
